@@ -31,7 +31,7 @@ it('lists package versions', function (Repository $repository, ?Authenticatable 
                         'name' => $package->name,
                         'version' => $version->name,
                         'type' => $package->type,
-                        'time' => $version->updated_at,
+                        'time' => $version->created_at,
                         'dist' => [
                             'type' => 'zip',
                             'url' => $repository->url("/$package->name/$version->name"),

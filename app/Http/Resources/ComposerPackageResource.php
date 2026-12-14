@@ -28,7 +28,7 @@ class ComposerPackageResource extends JsonResource
                 'name' => $this->name,
                 'version' => $version->name,
                 'type' => $this->type,
-                'time' => $version->updated_at ?? $version->created_at,
+                'time' => $version->created_at,
                 'dist' => [
                     'type' => 'zip',
                     'url' => $this->repository->url("/$this->name/$version->name"),

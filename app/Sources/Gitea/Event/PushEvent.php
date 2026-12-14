@@ -32,7 +32,7 @@ class PushEvent extends Input implements Importable
 
     public function zipUrl(): string
     {
-        return "{$this->repository->htmlUrl}/archive/{$this->shortRef()}.zip";
+        return "{$this->repository->htmlUrl}/archive/{$this->reference()}.zip";
     }
 
     public function version(): string
