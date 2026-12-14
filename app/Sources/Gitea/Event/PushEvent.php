@@ -14,6 +14,8 @@ class PushEvent extends Input implements Importable
     public function __construct(
         public string $ref,
         public Repository $repository,
+        /** @var array{id?: string}|null */
+        public ?array $headCommit = null,
     ) {}
 
     public function isTag(): bool
@@ -30,7 +32,7 @@ class PushEvent extends Input implements Importable
 
     public function zipUrl(): string
     {
-        return "{$this->repository->htmlUrl}/archive/{$this->shortRef()}.zip";
+        return "{$this->repository->htmlUrl}/archive/{$this->reference()}.zip";
     }
 
     public function version(): string
@@ -59,6 +61,7 @@ class PushEvent extends Input implements Importable
 
     public function reference(): string
     {
-        return $this->shortRef();
+        // commit sha, so composer sees a new reference after every push; the ref name never changes
+        return $this->headCommit['id'] ?? $this->shortRef();
     }
 }
