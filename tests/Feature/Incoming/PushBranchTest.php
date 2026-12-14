@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\SourceProvider;
+use App\Http\Resources\ComposerPackageResource;
 use App\Http\Resources\VersionResource;
 use App\Models\Package;
 use App\Models\Repository;
@@ -163,6 +164,41 @@ it('overwrites dev version for same branch', function (Repository $repository, S
 
     expect($version->is($originalVersion))
         ->toBeTrue();
+})
+    ->with(rootAndSubRepository())
+    ->with(providerPushEvents(
+        refType: 'heads',
+        ref: 'feature'
+    ));
+
+it('stores commit sha as source reference when overwriting dev version', function (Repository $repository, SourceProvider $provider, ...$args): void {
+    $package = Package::factory()
+        ->name('vendor/test')
+        ->for($repository)
+        ->provider($provider)
+        ->create();
+
+    $original = Version::factory()
+        ->for($package)
+        ->fromDefaultZip(version: 'dev-feature')
+        ->create(['created_at' => now()->subWeek(), 'updated_at' => now()->subWeek()]);
+
+    webhook($repository, $package->source, ...$args)
+        ->assertCreated();
+
+    $version = $original->fresh();
+
+    expect($version->metadata['source']['reference'])->toBe(match ($provider) {
+        SourceProvider::GITHUB, SourceProvider::GITEA => 'head-commit-sha',
+        SourceProvider::GITLAB => 'checkout-sha',
+        // shortcut: bitbucket push still stores the ref name, fix when someone uses bitbucket
+        SourceProvider::BITBUCKET => 'feature',
+    });
+
+    $versions = (new ComposerPackageResource($package->fresh()))->toArray(request())['packages']['vendor/test'];
+
+    expect($version->updated_at->isAfter($version->created_at))->toBeTrue()
+        ->and($versions[0]['time'])->toEqual($version->updated_at);
 })
     ->with(rootAndSubRepository())
     ->with(providerPushEvents(

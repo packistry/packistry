@@ -450,7 +450,8 @@ function providerPushEvents(string $refType = 'tags', string $ref = '1.0.0'): ar
                     fullName: 'vendor/test',
                     htmlUrl: 'https://gitea.com/vendor/test',
                     url: 'https://gitea.com/api/v1/repos/vendor/test',
-                )
+                ),
+                headCommit: ['id' => 'head-commit-sha'],
             ),
             'archivePath' => __DIR__.'/Fixtures/gitea-test.zip',
         ],
@@ -464,7 +465,8 @@ function providerPushEvents(string $refType = 'tags', string $ref = '1.0.0'): ar
                     fullName: 'vendor/test',
                     htmlUrl: 'https://github.com/vendor/test',
                     url: 'https://api.github.com/repos/vendor/test',
-                )
+                ),
+                headCommit: ['id' => 'head-commit-sha'],
             ),
             'archivePath' => __DIR__.'/Fixtures/gitea-test.zip',
         ],
